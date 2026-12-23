@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ヨーロッパ旅行の移動</title>
+<title>空とレールの大冒険</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="2027年1月のヨーロッパ旅行の移動だけを、地図の上で飛行機や電車が動くアニメーションで見せるページ。再生ボタンか「次へ」で1つずつ進み、日付、出発と到着の時刻、予約の状況が大きな字で出る。青い海と白い陸の地図、全員の移動とお母さんの移動だけの切り替え、下に一覧つき。旅程マップ、移動スライド。">
+<meta name="claude:search" content="2027年1月のヨーロッパ旅行の移動を、地図の上で飛行機が飛び、電車がレールを走るアニメーションで見せるページ。再生ボタンか「次へ」で1つずつ進み、日付、時刻、予約の状況が大きな字で出る。自分、母親、De-signalの3つのタブで、それぞれに関係する移動だけを見られる。旅程マップ、移動スライド。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c2633);--ink:light-dark(#12303d,#eef8fb);--sub:light-dark(#4a6470,#a9c6d1);--line:light-dark(#cfdfe5,#2a4c5c);--sea:light-dark(#b9e3f3,#b9e3f3);--land:light-dark(#fffaf0,#dbe6e2);--edge:light-dark(#d5c9ae,#a3b3ae);--air:light-dark(#d3203a,#ff7d8c);--rail:light-dark(#17486b,#8fd0f2);--soft:light-dark(#eaf6fa,#143544)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -15,8 +15,9 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3p
 <style>
 header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px)}
 h1{font-size:clamp(22px,3.4vw,32px);line-height:1.2;margin:0}
+#sub{margin:0;color:var(--sub);font-weight:700;font-size:16px}
 .seg{display:flex;border:2px solid var(--ink);border-radius:24px;overflow:hidden}
-.seg button{border:0;background:none;min-height:44px;padding:0 16px;font-weight:700}
+.seg button{border:0;background:none;min-height:44px;padding:0 16px;font-weight:700;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .play{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);height:min(620px,calc(100vh - 80px));min-height:480px}
 #map{position:relative;background:var(--sea)}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -40,8 +41,8 @@ h1{font-size:clamp(22px,3.4vw,32px);line-height:1.2;margin:0}
 #cnt{text-align:center;margin:8px 0 0;font-size:15px;color:var(--sub)}
 @media(max-width:680px){.play{grid-template-columns:minmax(0,1fr);height:auto}#map{height:38vh;min-height:260px}.card{padding:16px}#info{min-height:318px;overflow:visible}}
 </style>
-<header><h1>ヨーロッパ旅行の移動</h1>
-<div class="seg" role="group" aria-label="だれの移動を見るか"><button id="all" aria-pressed="true">全員</button><button id="mom" aria-pressed="false">お母さんだけ</button></div></header>
+<header><div><h1>空とレールの大冒険</h1><p id="sub"></p></div>
+<div class="seg" role="group" aria-label="だれの移動を見るか"><button data-v="me">自分</button><button data-v="mom">母親</button><button data-v="de-signal">De-signal</button></div></header>
 <main><section class="play"><div id="map"><canvas id="c" role="img" aria-label="移動ルートの地図"></canvas><p id="src">地図: Natural Earth</p></div>
 <div class="card"><div id="info" aria-live="polite"></div>
 <div class="nav"><button id="prev">もどる</button><button id="auto">再生</button><button id="next">次へ</button></div><p id="cnt"></p></div></section>
@@ -60,24 +61,24 @@ h2{font-size:24px;margin:0 0 4px}.list p{margin:0 0 16px;color:var(--sub);font-s
 <script>
 {
 const C={nrt:['成田',35.77,140.39],kul:['クアラルンプール',2.74,101.7],mct:['マスカット',23.59,58.28],zrh:['チューリッヒ',47.46,8.55],chur:['クール',46.85,9.53],tir:['ティラーノ',46.22,10.17],mil:['ミラノ',45.48,9.2],rom:['ローマ',41.9,12.5],ven:['ヴェネツィア',45.44,12.32],hkg:['香港',22.31,113.91],mxp:['マルペンサ空港',45.63,8.72],par:['パリ',48.84,2.37],bcn:['バルセロナ',41.379,2.14],bcnt:['バルセロナ空港',41.289,2.073],pvg:['上海',31.14,121.81]};
-const K='Kurama',M='お母さん',B='ふたりで';
+const K='Kurama',M='お母さん',B='ふたりで',D='KuramaとDe-signal';
 // how: air / rail / etc(未定・いろいろ)、st: ok=予約済み
 const S=[
 {w:K,d:'1月16日（土）',how:'air',t:'飛行機',a:'nrt',b:'kul',da:'16:50',db:'23:40',pa:'第1ターミナル',du:'約7時間50分',n:'乗り換えまで約10時間。荷物をいったん受け取って、預け直します。',st:'予約済み'},
 {w:K,d:'1月17日（日）',how:'air',t:'飛行機',a:'kul',b:'mct',da:'9:30',db:'12:20',du:'約6時間50分',n:'乗り換えは2時間45分。荷物はそのままです。',st:'予約済み'},
 {w:K,d:'1月17日（日）',how:'air',t:'飛行機',a:'mct',b:'zrh',da:'15:05',db:'19:05',du:'約7時間',n:'スイスに到着。',st:'予約済み'},
 {w:K,d:'1月17日（日）夜',how:'rail',t:'電車の予定',a:'zrh',b:'chur',n:'クールで1泊。',st:'まだ予約していません',no:1},
-{w:K,d:'1月18日（月）',how:'rail',t:'ベルニナ急行',a:'chur',b:'tir',v:[[46.68,9.45],[46.55,9.88],[46.41,10.02]],n:'アルプスを越えてイタリアへ。時刻は切符で確認します。',st:'予約済み'},
+{w:K,d:'1月18日（月）',how:'rail',t:'ベルニナ急行',car:'#d8232a',a:'chur',b:'tir',v:[[46.68,9.45],[46.55,9.88],[46.41,10.02]],n:'アルプスを越えてイタリアへ。時刻は切符で確認します。',st:'予約済み'},
 {w:K,d:'1月18日（月）',how:'rail',t:'電車の予定',a:'tir',b:'mil',v:[[46.16,9.87],[46.14,9.42],[45.85,9.39]],n:'ミラノで1泊。',st:'まだ予約していません',no:1},
-{w:K,d:'1月19日（火）朝',how:'rail',t:'電車の予定',a:'mil',b:'rom',v:[[44.5,11.34],[43.78,11.25]],n:'ローマで2泊。',st:'まだ予約していません',no:1},
-{w:K,d:'1月21日（木）',how:'rail',t:'電車の予定',a:'rom',b:'ven',v:[[43.78,11.25],[44.5,11.34]],n:'ヴェネツィアで1泊。',st:'時刻はまだ入っていません',no:1},
+{w:K,ds:1,d:'1月19日（火）朝',how:'rail',t:'電車の予定',a:'mil',b:'rom',v:[[44.5,11.34],[43.78,11.25]],n:'ローマでDe-signalと合流して、2泊。',st:'まだ予約していません',no:1},
+{w:D,ds:1,d:'1月21日（木）',how:'rail',t:'電車の予定',a:'rom',b:'ven',v:[[43.78,11.25],[44.5,11.34]],n:'ふたりで水の都へ。ヴェネツィアで1泊。',st:'時刻はまだ入っていません',no:1},
 {w:M,d:'1月21日（木）',how:'air',t:'飛行機',a:'nrt',b:'hkg',da:'18:10',db:'22:30',pa:'第2ターミナル',du:'約5時間20分',n:'15時ごろまでに成田へ。香港での乗り換えは2時間30分で、荷物はそのままです。',st:'予約済み'},
 {w:M,d:'1月22日（金）',how:'air',t:'飛行機',a:'hkg',b:'mxp',da:'1:00',db:'7:40',du:'約13時間40分',n:'日付が変わってすぐの深夜の便です。朝、ミラノの空港に着きます。',st:'予約済み'},
-{w:K,d:'1月22日（金）朝',how:'rail',t:'電車の予定',a:'ven',b:'mil',v:[[45.44,10.99]],n:'お母さんと合流するためにミラノへ。',st:'時刻はまだ入っていません',no:1},
+{w:K,ds:1,d:'1月22日（金）朝',how:'rail',t:'電車の予定',a:'ven',b:'mil',v:[[45.44,10.99]],n:'De-signalとはここでお別れ。お母さんと合流するためにミラノへ。',st:'時刻はまだ入っていません',no:1},
 {w:M,d:'1月22日（金）午前',how:'etc',t:'行き方はまだ決まっていません',a:'mxp',b:'mil',n:'空港から市内へ。ここからふたり一緒で、ミラノで1泊。',st:'まだ決まっていません',no:1},
-{w:B,d:'1月23日（土）',how:'rail',t:'電車',a:'mil',b:'par',v:[[45.07,7.68],[45.2,6.66],[45.57,5.92],[45.76,4.86]],da:'15:49',db:'22:36',pa:'ミラノ中央駅',pb:'リヨン駅',du:'6時間47分',n:'夜遅くに着きます。パリで3泊。',st:'予約済み'},
-{w:B,d:'1月26日（火）',how:'rail',t:'電車',a:'par',b:'bcn',v:[[45.76,4.95],[43.83,4.36],[43.6,3.88],[42.7,2.88],[41.98,2.82]],da:'14:42',db:'21:35',pa:'リヨン駅',pb:'サンツ駅',du:'6時間53分',n:'夜に着きます。バルセロナで2泊。',st:'予約済み'},
-{w:B,d:'1月28日（木）朝',how:'rail',t:'地下鉄（または空港バス）',a:'bcn',b:'bcnt',da:'6:15',db:'7:20',pa:'ホテルを出発（目安）',pb:'第1ターミナル',n:'飛行機の3時間前に着く目安です。',st:'予約はいりません'},
+{w:B,d:'1月23日（土）',how:'rail',car:'#b3202c',t:'電車',a:'mil',b:'par',v:[[45.07,7.68],[45.2,6.66],[45.57,5.92],[45.76,4.86]],da:'15:49',db:'22:36',pa:'ミラノ中央駅',pb:'リヨン駅',du:'6時間47分',n:'夜遅くに着きます。パリで3泊。',st:'予約済み'},
+{w:B,d:'1月26日（火）',how:'rail',car:'#2f6fb5',t:'電車',a:'par',b:'bcn',v:[[45.76,4.95],[43.83,4.36],[43.6,3.88],[42.7,2.88],[41.98,2.82]],da:'14:42',db:'21:35',pa:'リヨン駅',pb:'サンツ駅',du:'6時間53分',n:'夜に着きます。バルセロナで2泊。',st:'予約済み'},
+{w:B,d:'1月28日（木）朝',how:'rail',car:'#e8820c',t:'地下鉄（または空港バス）',a:'bcn',b:'bcnt',da:'6:15',db:'7:20',pa:'ホテルを出発（目安）',pb:'第1ターミナル',n:'飛行機の3時間前に着く目安です。',st:'予約はいりません'},
 {w:B,d:'1月28日（木）',how:'air',t:'飛行機',a:'bcnt',b:'pvg',da:'10:20',db:'翌日 5:30',pa:'第1ターミナル',du:'約12時間10分',n:'上海での乗り換えは3時間40分。荷物はそのままです。',st:'予約済み'},
 {w:B,d:'1月29日（金）',how:'air',t:'飛行機',a:'pvg',b:'nrt',da:'9:10',db:'12:50',pb:'第2ターミナル',du:'約2時間40分',n:'日本に帰ってきました。',st:'予約済み'}];
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -104,7 +105,10 @@ for(const s of S){const a=pos(s.a),b=pos(s.b);let q=[];
  if(s.how=='air'){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),m=[(a[0]+b[0])/2,(a[1]+b[1])/2-L*.22];for(let i=0;i<=80;i++){const t=i/80,u=1-t;q.push([u*u*a[0]+2*u*t*m[0]+t*t*b[0],u*u*a[1]+2*u*t*m[1]+t*t*b[1]])}}
  else{const v=[a,...(s.v||[]).map(z=>P(...z)),b];for(let i=0;i<v.length-1;i++){const p0=v[i-1]||v[i],p1=v[i],p2=v[i+1],p3=v[i+2]||p2;for(let j=0;j<20;j++){const t=j/20;q.push([0,1].map(k=>.5*(2*p1[k]+(p2[k]-p0[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t*t+(3*p1[k]-p0[k]-3*p2[k]+p3[k])*t*t*t)))}}q.push(b)}
  s.q=q;let l=0;s.l=q.map((p,i)=>i?l+=Math.hypot(p[0]-q[i-1][0],p[1]-q[i-1][1]):0)}
-let list=S,cur=-1,W=0,H=0,cam=null,from=null,to=null,t0=0,prog=0,raf=0,auto=false,timer=0,col={};
+const VIEWS={me:{pins:['nrt','bcn'],sub:'ヨーロッパぐるっと編　1月16日〜29日',f:s=>s.w!=M,t:'1月16日 → 29日',p:'飛行機を3本乗り継いでスイスへ。雪のアルプスを越えて、ローマとヴェネツィアはDe-signalと、ミラノからはお母さんと一緒です。'},
+mom:{pins:['nrt','bcn'],sub:'ミラノ・パリ・バルセロナ編　1月21日〜29日',f:s=>s.w==M||s.w==B,t:'1月21日 → 29日',p:'香港で乗り換えてミラノへ。ミラノで合流したら、パリ、バルセロナへは電車で行きます。帰りは上海で乗り換えて成田です。'},
+'de-signal':{pins:['rom','ven'],sub:'ローマ・ヴェネツィア編　1月19日〜22日',f:s=>s.ds,t:'1月19日 → 22日',p:'Kuramaはミラノから電車でローマへ。ローマで合流して2泊、ふたりでヴェネツィアへ移動して1泊です。22日の朝、Kuramaはミラノへ向かいます。'}};
+for(const k in VIEWS)VIEWS[k].id=k;let view=VIEWS.me,list=S.filter(view.f),cur=-1,W=0,H=0,cam=null,from=null,to=null,t0=0,prog=0,party=0,raf=0,auto=false,timer=0,col={};
 const colors=()=>{for(const k of['sea','land','edge','air','rail','ink','bg','sub']){const e=document.createElement('i');e.style.color=`var(--${k})`;document.body.append(e);col[k]=getComputedStyle(e).color;e.remove()}};
 const fit=pts=>{const X=pts.map(p=>p[0]),Y=pts.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);const px=(cur<0?40:Math.min(120,W*.25)),py=Math.min(85,H*.24);return{x:(x0+x1)/2,y:(y0+y1)/2,z:Math.min((W-2*px)/Math.max(x1-x0,.01),(H-2*py)/Math.max(y1-y0,.01),900)}};
 const target=()=>fit(cur<0?list.flatMap(s=>s.q):list[cur].q);
@@ -113,50 +117,71 @@ const sc=p=>[(p[0]-cam.x)*cam.z+W/2,(p[1]-cam.y)*cam.z+H/2];
 function route(s,u,w,al){const e=at(s,u);g.save();g.globalAlpha=al;g.lineCap=g.lineJoin='round';g.beginPath();s.q.slice(0,e.i).forEach((p,i)=>{const[x,y]=sc(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.lineTo(...sc(e.p));g.setLineDash([]);g.strokeStyle='#fff';g.lineWidth=w+4;g.stroke();if(s.no)g.setLineDash([w*1.6,w*2]);g.strokeStyle=s.how=='air'?'#d3203a':'#17486b';g.lineWidth=w;g.stroke();g.restore();return e}
 function label(k,sub,right,hot){const[x,y]=sc(pos(k));g.beginPath();g.arc(x,y,hot?8:4.5,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=hot?4:2.5;g.strokeStyle='#12303d';g.stroke();if(!hot)return;
  const F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",Meiryo,sans-serif',big=W<520?17:21;g.font=`700 ${big}px ${F}`;let w=g.measureText(C[k][0]).width;if(sub){g.font=`700 ${big-3}px ${F}`;w=Math.max(w,g.measureText(sub).width)}
- const bw=w+18,bh=sub?big*2.5:big*1.65;const gap=sub!==undefined&&cur>=0&&k==list[cur].b?32:14;let bx=right?x+gap:x-gap-bw,by=y-bh/2;if(bx<6||bx+bw>W-6){bx=Math.max(6,Math.min(W-6-bw,x-bw/2));by=y+gap;if(by+bh>H-6)by=y-gap-bh}
+ const bw=w+18,bh=sub?big*2.5:big*1.65;const gap=sub!==undefined&&cur>=0&&k==list[cur].b?32:14;let bx=right?x+gap:x-gap-bw,by=y-bh/2;if(bx<6||bx+bw>W-6){bx=Math.max(6,Math.min(W-6-bw,x-bw/2));const o=cur>=0?pos(list[cur].a==k?list[cur].b:list[cur].a)[1]>pos(k)[1]:false;by=o?y-gap-bh:y+gap;if(by<4)by=y+gap;if(by+bh>H-6)by=y-gap-bh}
  g.fillStyle='#fff';g.beginPath();g.roundRect(bx,by,bw,bh,8);g.fill();g.fillStyle='#12303d';g.textBaseline='middle';g.textAlign='left';g.font=`700 ${big}px ${F}`;g.fillText(C[k][0],bx+9,by+(sub?bh*.32:bh/2));if(sub){g.font=`700 ${big-3}px ${F}`;g.fillStyle='#d3203a';g.fillText(sub,bx+9,by+bh*.73)}}
-function place(){const hot=cur<0?['nrt','bcn']:[list[cur].a,list[cur].b],box=hot.map(k=>{const[x,y]=sc(pos(k));return[x-150,y-34,x+150,y+64]}),known=new Set(hot.map(k=>C[k][0])),F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",Meiryo,sans-serif',lim=Math.log2(cam.z);let c=0;
+function place(){const hot=cur<0?view.pins:[list[cur].a,list[cur].b],box=hot.map(k=>{const[x,y]=sc(pos(k));return[x-150,y-34,x+150,y+64]}),known=new Set(hot.map(k=>C[k][0])),F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",Meiryo,sans-serif',lim=Math.log2(cam.z);let c=0;
  g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';
- for(const m of names){if(m.c?m.r>lim+1||lim>6.6:m.r>lim*1.5-4.5||(tileOK>0&&m.r>4))continue;if(known.has(m.n))continue;const[x,y]=sc(m.p);if(x<0||x>W||y<0||y>H)continue;const f=m.c?16:14,ty=m.c?y:y-13;g.font=`700 ${f}px ${F}`;const w=g.measureText(m.n).width/2+5,b=[x-w,ty-f*.7,x+w,ty+f*.7];if(box.some(q=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1]))continue;box.push(b);if(++c>45)break;
+ for(const m of names){if(m.c?m.r>lim+1||lim>6.6||(tileOK>0&&lim<4&&m.r>0):m.r>lim*1.5-4.5||(tileOK>0&&m.r>4))continue;if(known.has(m.n))continue;const[x,y]=sc(m.p);if(x<0||x>W||y<0||y>H)continue;const f=m.c?16:14,ty=m.c?y:y-13;g.font=`700 ${f}px ${F}`;const w=g.measureText(m.n).width/2+5,b=[x-w,ty-f*.7,x+w,ty+f*.7];if(box.some(q=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1]))continue;box.push(b);if(++c>45)break;
  g.strokeStyle='#ffffffe6';g.lineWidth=5;g.strokeText(m.n,x,ty);g.fillStyle=m.c?'#7a4a86':'#2b3f49';g.fillText(m.n,x,ty);if(!m.c){g.beginPath();g.arc(x,y,2.6,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=1.6;g.strokeStyle='#2b3f49';g.stroke()}}}
-function vehicle(s,e){const[x,y]=sc(e.p),r=W<520?21:25;g.save();g.translate(x,y);g.beginPath();g.arc(0,0,r,0,7);g.fillStyle=s.how=='air'?'#d3203a':'#17486b';g.fill();g.lineWidth=3;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';if(s.how=='etc'){g.font=`700 ${r*1.2}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('?',0,2)}else{if(s.how=='air')g.rotate(e.ang);const k=r*1.35/24;g.scale(k,k);g.translate(-12,-12);g.fill(new Path2D(s.how=='air'?PLANE:TRAIN),'evenodd')}g.restore()}
+// 画面上の道のり
+function way(s){const p=s.q.map(sc),l=[0];for(let i=1;i<p.length;i++)l.push(l[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const len=l.at(-1);const pt=d=>{d=Math.max(0,Math.min(len,d));let a=0,b=l.length-1;while(b-a>1){const m=a+b>>1;l[m]<=d?a=m:b=m}const r=(d-l[a])/(l[b]-l[a]||1);return[p[a][0]+(p[b][0]-p[a][0])*r,p[a][1]+(p[b][1]-p[a][1])*r]};return{len,p,pt,ang(d){const a=pt(d-4),b=pt(d+4);return Math.atan2(b[1]-a[1],b[0]-a[0])}}}
+function line(p,w,c,dash){g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.lineWidth=w;g.strokeStyle=c;g.setLineDash(dash||[]);g.stroke();g.setLineDash([])}
+function rails(s,w,k){g.save();g.lineJoin='round';g.lineCap='butt';line(w.p,23*k,'#ffffffd9');const gap=9*k;g.strokeStyle=s.no?'#b89f86':'#8a6244';g.lineWidth=3.4*k;g.beginPath();for(let d=gap/2;d<w.len;d+=gap){const[x,y]=w.pt(d),a=w.ang(d)+Math.PI/2,c=Math.cos(a)*7.5*k,t=Math.sin(a)*7.5*k;g.moveTo(x-c,y-t);g.lineTo(x+c,y+t)}g.stroke();
+ line(w.p,8.4*k,s.no?'#7d8c94':'#3d4c55');line(w.p,4.800*k,s.no?'#e9e2d6':'#d9cbb8');g.strokeStyle=s.no?'#b89f86':'#8a6244';g.lineWidth=3*k;g.beginPath();for(let d=gap/2;d<w.len;d+=gap){const[x,y]=w.pt(d),a=w.ang(d)+Math.PI/2,c=Math.cos(a)*2.4*k,t=Math.sin(a)*2.4*k;g.moveTo(x-c,y-t);g.lineTo(x+c,y+t)}g.stroke();g.restore()}
+// 上から見た電車。4両がカーブに沿って曲がる
+function train(s,w,u,k){const L=36*k,B=21*k,G=3*k,n=4,head=u*w.len+(1-u)*L*.8,c=s.car||'#1f7a5c';for(let i=n-1;i>=0;i--){const d=head-L/2-i*(L+G);if(d<-L*.3)continue;const[x,y]=w.pt(d);g.save();g.translate(x,y);g.rotate(w.ang(d));
+ g.fillStyle='#12303d40';g.beginPath();g.roundRect(-L/2+2,-B/2+4,L,B,5*k);g.fill();
+ const f=i==0,r=f?[4*k,B*.5,B*.5,4*k]:i==n-1?[B*.5,4*k,4*k,B*.5]:4*k;g.beginPath();g.roundRect(-L/2,-B/2,L,B,r);g.fillStyle=c;g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();
+ g.fillStyle='#ffffffe0';g.fillRect(-L*.36,-B*.12,L*(f?.46:.72),B*.24);g.fillStyle='#12303d';for(let j=0;j<4;j++)for(const v of[-1,1])g.fillRect(-L*.36+j*L*.18,v*B*.36-B*.06,L*.11,B*.12);
+ if(f){g.fillStyle='#bfe9fb';g.beginPath();g.roundRect(L*.2,-B*.28,L*.14,B*.56,2*k);g.fill();g.fillStyle='#ffe27a';for(const v of[-1,1]){g.beginPath();g.arc(L*.43,v*B*.2,1.7*k,0,7);g.fill()}}g.restore()}}
+// 飛行機。離陸で大きく、着陸で小さく。影と飛行機雲つき
+function plane(s,w,u,k){const d=u*w.len,[x,y]=w.pt(d),a=w.ang(d),h=Math.sin(Math.PI*u),z=(1.75+h*.65)*k;g.save();g.lineCap='round';
+ for(const v of[-1,1]){g.beginPath();for(let t=0;t<=20;t++){const e=d-8*k-t*Math.min(130*k,d)/20;if(e<0)break;const[X,Y]=w.pt(e),A=w.ang(e)+Math.PI/2;t?g.lineTo(X+Math.cos(A)*v*7*k,Y+Math.sin(A)*v*7*k):g.moveTo(X+Math.cos(A)*v*7*k,Y+Math.sin(A)*v*7*k)}g.strokeStyle='#ffffffd0';g.lineWidth=4*k;g.stroke()}
+ const body=new Path2D(PLANE),put=(X,Y,m)=>{g.save();g.translate(X,Y);g.rotate(a);g.scale(m,m);g.translate(-12,-12)};
+ put(x+6+h*16*k,y+8+h*26*k,z*.92);g.fillStyle='#12303d38';g.fill(body);g.restore();
+ put(x,y,z);g.lineJoin='round';g.lineWidth=3;g.strokeStyle='#fff';g.stroke(body);g.fillStyle='#d3203a';g.fill(body);g.fillStyle='#fff';g.fillRect(8,11.5,10,1);g.fillStyle='#bfe9fb';g.beginPath();g.arc(20,12,.9,0,7);g.fill();g.restore();g.restore()}
+// 行き方が未定のときは、スーツケースがぴょんぴょん進む
+function bag(w,u,k){const[x,y]=w.pt(u*w.len),j=u<1?Math.abs(Math.sin(u*Math.PI*7)):0;g.save();g.translate(x,y-j*22*k);g.fillStyle='#12303d38';g.beginPath();g.ellipse(0,18*k+j*22*k,15*k*(1-j*.3),4*k,0,0,7);g.fill();g.rotate(Math.sin(u*Math.PI*14)*.12);g.lineWidth=3*k;g.strokeStyle='#12303d';g.strokeRect(-6*k,-25*k,12*k,10*k);g.beginPath();g.roundRect(-15*k,-16*k,30*k,32*k,5*k);g.fillStyle='#f2a71b';g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();g.fillStyle='#12303d';g.font=`700 ${20*k}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('?',0,1);g.restore()}
+// 到着の輪と紙ふぶき
+function hooray(k,t){if(t<=0||t>=1)return;const[x,y]=sc(pos(k));g.save();g.globalAlpha=1-t;g.lineWidth=5*(1-t)+1;g.strokeStyle='#d3203a';g.beginPath();g.arc(x,y,12+t*46,0,7);g.stroke();['#d3203a','#f2a71b','#1f7a5c','#2f6fb5'].forEach((c,i)=>{g.fillStyle=c;for(let j=0;j<5;j++){const a=(i+j*4)*Math.PI/10+.3,r=20+t*(48+(i*7+j*11)%26);g.save();g.translate(x+Math.cos(a)*r,y+Math.sin(a)*r+t*t*34);g.rotate(a+t*7);g.fillRect(-4,-2.5,8,5);g.restore()}});g.restore()}
 function draw(){const d=Math.min(devicePixelRatio||1,2);g.setTransform(d,0,0,d,0,0);g.fillStyle=col.sea;g.fillRect(0,0,W,H);
  if(!base()){g.setTransform(d*cam.z,0,0,d*cam.z,d*(W/2-cam.x*cam.z),d*(H/2-cam.y*cam.z));g.lineJoin='round';const hx=W/2/cam.z,hy=H/2/cam.z,px=1/cam.z,see=L=>L.filter(l=>l.x1>cam.x-hx&&l.x0<cam.x+hx&&l.y1>cam.y-hy&&l.y0<cam.y+hy);
  g.fillStyle='#f7f4e6';const vis=see(land);for(const l of vis)g.fill(l.p);
  if(cam.z>18){g.fillStyle='#e6dccb';for(const l of see(urban))g.fill(l.p);g.strokeStyle='#c9bfae';g.lineWidth=1.2*px;for(const l of see(rail))g.stroke(l.p);g.strokeStyle='#8cc9e2';g.lineWidth=1.5*px;for(const l of see(river))g.stroke(l.p);g.fillStyle='#a5d8ec';for(const l of see(lake))g.fill(l.p)}
  g.strokeStyle='#b39bb8';g.lineWidth=1.2*px;for(const l of vis)g.stroke(l.p);g.setTransform(d,0,0,d,0,0)}
  place();
- if(cur<0){list.forEach(s=>route(s,1,3.5,1));new Set(list.flatMap(s=>[s.a,s.b])).forEach(k=>label(k,'',true,false));for(const k of['nrt',W>520?'bcn':'']) if(k)label(k,'',k=='nrt'?false:false,true);return}
+ if(cur<0){list.forEach(s=>route(s,1,3.5,1));new Set(list.flatMap(s=>[s.a,s.b])).forEach(k=>label(k,'',true,false));for(const k of view.pins)if(W>520||view.id=='de-signal'||k=='nrt')label(k,'',false,true);return}
  for(let i=0;i<cur;i++)route(list[i],1,3,.35);
- const s=list[cur],r=pos(s.b)[0]>=pos(s.a)[0];g.save();g.globalAlpha=.6;const q=s.q.map(sc);g.setLineDash([2,9]);g.lineCap='round';g.lineWidth=4;g.strokeStyle='#12303d';g.beginPath();q.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();g.restore();
- const e=route(s,Math.max(prog,.001),6,1);label(s.a,s.da?s.da+' 発':'',!r,true);label(s.b,s.db?s.db+' 着':'',r,true);vehicle(s,e)}
+ const s=list[cur],r=pos(s.b)[0]>=pos(s.a)[0],w=way(s),k=(W<520?.82:1)*Math.max(.6,Math.min(1,w.len/330));
+ if(s.how=='rail')rails(s,w,k);else{line(w.p,7,'#ffffffb0');line(w.p,4,s.how=='air'?'#d3203a99':'#12303d99',[2,10])}
+ label(s.a,s.da?s.da+' 発':'',!r,true);label(s.b,s.db?s.db+' 着':'',r,true);
+ if(s.how=='rail')train(s,w,prog,k);else if(s.how=='air')plane(s,w,prog,k*(W<520?1:1.15));else bag(w,prog,k);hooray(s.b,party)}
 const ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 let fly=null,flyT=0;
 // なめらかに引いてから寄るカメラ（van Wijk & Nuij）
 function path(a,b){const w0=W/a.z,w1=W/b.z,dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy,d1=Math.sqrt(d2),q=1.15;if(d1<1e-6*w0){const S=Math.log(w1/w0);return{len:Math.abs(S)/q,at:t=>({x:a.x,y:a.y,z:W/(w0*Math.exp(S*t))})}}
  const b0=(w1*w1-w0*w0+q**4*d2)/(2*w0*q*q*d1),b1=(w1*w1-w0*w0-q**4*d2)/(2*w1*q*q*d1),r0=Math.asinh(-b0),r1=Math.asinh(-b1),len=(r1-r0)/q;return{len,at:t=>{if(t>=1)return b;const s=t*len,u=w0/(q*q*d1)*(Math.cosh(r0)*Math.tanh(q*s+r0)-Math.sinh(r0));return{x:a.x+u*dx,y:a.y+u*dy,z:W/(w0*Math.cosh(r0)/Math.cosh(q*s+r0))}}}}
 const soft=t=>t*t*t*(t*(6*t-15)+10);
-function tick(n){raf=0;const e=n-t0;cam=fly.at(flyT?soft(Math.min(e/flyT,1)):1);const run=cur<0?0:3600;prog=cur<0?1:ez(Math.max(0,Math.min((e-flyT-250)/run,1)));draw();
- if(e<flyT+(run?run+250:0))raf=requestAnimationFrame(tick);else if(auto){timer=setTimeout(()=>cur<list.length-1?go(cur+1):stop(),cur<0?300:2800)}}
-function anim(){cancelAnimationFrame(raf);clearTimeout(timer);to=target();if(still){cam=to;prog=1;draw();if(auto)timer=setTimeout(()=>cur<list.length-1?go(cur+1):stop(),5000);return}from=cam||to;fly=path(from,to);flyT=fly.len<.02?0:Math.max(1800,Math.min(6500,1100+fly.len*900));preload(to);t0=performance.now();prog=0;raf=requestAnimationFrame(tick)}
+function tick(n){raf=0;const e=n-t0;cam=fly.at(flyT?soft(Math.min(e/flyT,1)):1);const run=cur<0?0:list[cur].how=='rail'?5200:4400,go2=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;prog=cur<0?1:go2(Math.max(0,Math.min((e-flyT-250)/run,1)));party=cur<0?0:(e-flyT-250-run)/1100;draw();
+ if(e<flyT+(run?run+1400:0))raf=requestAnimationFrame(tick);else if(auto){timer=setTimeout(()=>cur<list.length-1?go(cur+1):stop(),cur<0?300:2800)}}
+function anim(){cancelAnimationFrame(raf);clearTimeout(timer);to=target();party=0;if(still){cam=to;prog=1;draw();if(auto)timer=setTimeout(()=>cur<list.length-1?go(cur+1):stop(),5000);return}from=cam||to;fly=path(from,to);flyT=fly.len<.02?0:Math.max(1800,Math.min(6500,1100+fly.len*900));preload(to);t0=performance.now();prog=0;raf=requestAnimationFrame(tick)}
 function stop(){auto=false;clearTimeout(timer);ui()}
 function ui(){$('auto').textContent=auto?'止める':cur==list.length-1?'最初から':'再生';$('prev').disabled=cur<0;$('next').disabled=cur==list.length-1;$('cnt').textContent=cur<0?`移動は全部で${list.length}回`:`${cur+1} / ${list.length}`;[...$('rows').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-current',i==cur))}
 const pt=(k,t,p,z)=>`<p class="pt"><b>${t||(z?'到着':'出発')}</b><span>${C[k][0]}${p?`<small>${p}</small>`:''}</span></p>`;
-function go(i){cur=i;const s=list[i],mom=list!=S;
- $('info').innerHTML=s?`<p class="day">${s.d}</p><p class="who">${s.w==B?'ふたりで移動':s.w+'の移動'}</p><p class="how">${ico(s.how)}${s.t}</p>${pt(s.a,s.da,s.pa,0)}<p class="dur">${s.du||'&nbsp;'}</p>${pt(s.b,s.db,s.pb,1)}<p class="note">${s.n}</p><span class="st${s.no?' no':''}">${s.st}</span>`
- :mom?`<p class="day">1月21日 → 29日</p><p class="who">お母さんの移動</p><p class="note">成田から香港で乗り換えて、ミラノへ。ミラノで合流したら、パリ、バルセロナへは電車で行きます。帰りは上海で乗り換えて成田です。</p><p class="note">「再生」を押すと、順番に動きます。「次へ」で1つずつ見ることもできます。</p>`
- :`<p class="day">1月16日 → 29日</p><p class="who">Kuramaとお母さんの移動</p><p class="note">Kuramaが先に出発し、1月22日にミラノで合流します。そのあとはふたりで、パリ、バルセロナへ電車で行き、飛行機で帰ります。</p><p class="note">「再生」を押すと、順番に動きます。「次へ」で1つずつ見ることもできます。</p>`;
+function go(i){cur=i;const s=list[i];
+ $('info').innerHTML=s?`<p class="day">${s.d}</p><p class="who">${s.w==B?'Kuramaとお母さんで移動':s.w==D?'KuramaとDe-signalで移動':s.w+'の移動'}</p><p class="how">${ico(s.how)}${s.t}</p>${pt(s.a,s.da,s.pa,0)}<p class="dur">${s.du||'&nbsp;'}</p>${pt(s.b,s.db,s.pb,1)}<p class="note">${s.n}</p><span class="st${s.no?' no':''}">${s.st}</span>`
+ :`<p class="day">${view.t}</p><p class="note">${view.p}</p><p class="note">「再生」を押すと出発です。「次へ」で1つずつ見ることもできます。</p>`;
  $('info').scrollTop=0;ui();anim()}
-function show(mom){list=mom?S.filter(s=>s.w!=K):S;$('all').setAttribute('aria-pressed',!mom);$('mom').setAttribute('aria-pressed',mom);auto=false;
+function show(id){view=VIEWS[id]||VIEWS.me;list=S.filter(view.f);$('sub').textContent=view.sub;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==view.id));auto=false;
  $('rows').innerHTML=list.map((s,i)=>`<li><button data-i="${i}"><span>${s.d.replace('月','/').replace('日','')}</span>${ico(s.how)}<span><b>${C[s.a][0]} → ${C[s.b][0]}</b><i>${s.da?`<time>${s.da} → ${s.db}</time>　`:''}${s.t}　${s.w}</i></span>${s.no?`<em>${s.st}</em>`:`<i class="ok">${s.st}</i>`}</button></li>`).join('');go(-1)}
-$('all').onclick=()=>show(false);$('mom').onclick=()=>show(true);
+const route0=()=>show(location.hash.slice(1));document.querySelector('.seg').onclick=e=>{const v=e.target.dataset.v;if(v){if(location.hash.slice(1)==v)show(v);else location.hash=v}};addEventListener('hashchange',route0);
 $('prev').onclick=()=>{auto=false;go(cur-1)};$('next').onclick=()=>{auto=false;go(cur+1)};
 $('auto').onclick=()=>{if(auto)return stop();auto=true;go(cur==list.length-1?0:cur+1)};
 $('rows').onclick=e=>{const b=e.target.closest('button');if(b){auto=false;go(+b.dataset.i);$('map').scrollIntoView({behavior:still?'auto':'smooth',block:'start'})}};
 addEventListener('keydown',e=>{if(e.key=='ArrowRight'&&cur<list.length-1){auto=false;go(cur+1)}if(e.key=='ArrowLeft'&&cur>=0){auto=false;go(cur-1)}});
 const size=()=>{const r=$('map').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;to=target();if(!raf){cam=to;prog=1;draw()}};
 const repaint=()=>{colors();if(cam)draw()};
-colors();size();show(false);
+view=VIEWS[location.hash.slice(1)]||VIEWS.me;list=S.filter(view.f);colors();size();route0();
 const ro=new ResizeObserver(size);ro.observe($('map'));
 const mo=new MutationObserver(repaint);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',repaint);document.fonts?.ready.then(()=>{if(!raf)draw()});
