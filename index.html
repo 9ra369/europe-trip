@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>空とレールの大冒険</title>
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="2027年1月のヨーロッパ旅行の移動を、地図の上で飛行機が飛び、電車がレールを走るアニメーションで見せるページ。コロッセオやエッフェル塔など観光地のイラストが地図に出る。再生ボタンか「次へ」で1つずつ進み、日付、時刻、予約の状況が大きな字で出る。自分、母親、De-signalの3つのタブで、それぞれに関係する移動だけを見られる。旅程マップ、移動スライド。">
@@ -33,21 +33,46 @@ h1{font-size:clamp(22px,3.4vw,32px);line-height:1.2;margin:0}
 .pt small{display:block;font-size:15px;color:var(--sub);font-weight:500}
 .dur{margin:2px 0 2px 1.2em;padding:4px 0 4px 16px;border-left:4px dotted var(--sub);color:var(--sub);font-size:15px}
 .note{margin:14px 0 0;font-size:16px}
-.st{display:inline-block;margin:14px 0 0;padding:2px 12px;border-radius:14px;font-size:15px;font-weight:700;border:2px solid var(--ink)}
+.how{flex-wrap:wrap}.st{display:inline-block;margin:0;padding:2px 12px;border-radius:14px;font-size:15px;font-weight:700;border:2px solid var(--ink)}
 .st.no{border-style:dashed;border-color:var(--air);color:var(--air)}
 .nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding-top:14px}
 .nav button{min-height:54px;border-radius:27px;border:2px solid var(--ink);background:var(--bg);font-weight:700}
 .nav #next{background:var(--ink);color:var(--bg)}.nav button:disabled{opacity:.35;cursor:default}
 #info figure{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:15px;font-weight:700;color:var(--sub)}#info figure img{width:88px;height:88px;margin-left:-4px}.play{grid-template-rows:minmax(0,1fr)}.card,#info{min-height:0}
 #cnt{text-align:center;margin:8px 0 0;font-size:15px;color:var(--sub)}
-@media(max-width:680px){.play{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto}#map{height:38vh;min-height:260px}.card{padding:16px}#info{min-height:318px!important;overflow:visible}#info figure{display:none}}
+#bar{display:none}.trip{margin:0}
+#map{touch-action:pan-y}
+@media(max-width:680px),(max-height:500px) and (max-width:1000px){
+body{-webkit-text-size-adjust:100%}
+.screen{display:flex;flex-direction:column;height:100vh;height:100svh;min-height:540px}
+header{gap:6px 10px;padding:max(8px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+header>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}h1{font-size:19px}#sub{font-size:13px}#sub span{display:none}
+.seg{width:100%}.seg button{flex:1;padding:0 6px;font-size:16px}
+.play{flex:1;height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+#map{height:auto;min-height:0}
+.card{position:relative;height:308px;padding:14px 16px max(10px,env(safe-area-inset-bottom,0px))}
+#info{overflow-y:auto;overscroll-behavior:contain}#info figure,#info .hint{display:none}
+#bar{display:block;position:absolute;left:0;top:0;height:4px;background:var(--air);transition:width .4s}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}.day{font-size:22px}.who{margin:0;font-size:14px}
+.how{font-size:17px;gap:8px;margin:4px 0 6px;line-height:1.3}.how svg{width:30px;height:30px}
+.trip{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 12px}
+.pt{display:block}.pt b{display:block;font-size:22px;line-height:1.2}.pt span{display:block;font-size:clamp(13.5px,3.95vw,16px);line-height:1.35}.pt small{font-size:13px;line-height:1.3}
+.dur{margin:0;padding:0;border:0;text-align:center;font-size:13px;line-height:1.3;white-space:nowrap}.dur::before{content:"→";display:block;font-size:20px;line-height:1;color:var(--ink)}
+.note{margin:8px 0 0;font-size:15px;line-height:1.5}.st{margin-left:auto;font-size:13px;padding:0 9px;line-height:1.6}
+.nav{grid-template-columns:1fr 1fr 1.3fr;padding-top:8px}.nav button{min-height:48px}
+#cnt{position:absolute;right:16px;top:-30px;margin:0;padding:1px 10px;border-radius:12px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:700}
+#src{right:auto;left:0;max-width:calc(100% - 86px);font-size:10px;line-height:1.4}}
+@media(max-height:500px) and (max-width:1000px) and (orientation:landscape){
+.screen{min-height:0}header{flex-wrap:nowrap;padding-block:4px}.seg{width:auto}.seg button{padding:0 14px;min-height:40px}#sub{display:none}
+.play{grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr)}.card{height:auto;min-height:0;padding-right:max(16px,env(safe-area-inset-right,0px))}
+#cnt{top:auto;bottom:calc(100% + 8px);display:none}.nav button{min-height:44px}#src{max-width:none}}
 </style>
-<header><div><h1>空とレールの大冒険</h1><p id="sub"></p></div>
+<div class="screen"><header><div><h1>空とレールの大冒険</h1><p id="sub"></p></div>
 <div class="seg" role="group" aria-label="だれの移動を見るか"><button data-v="me">自分</button><button data-v="mom">母親</button><button data-v="de-signal">De-signal</button></div></header>
-<main><section class="play"><div id="map"><canvas id="c" role="img" aria-label="移動ルートの地図"></canvas><p id="src">地図: Natural Earth</p></div>
-<div class="card"><div id="info" aria-live="polite"></div>
-<div class="nav"><button id="prev">もどる</button><button id="auto">再生</button><button id="next">次へ</button></div><p id="cnt"></p></div></section>
-<style>
+<section class="play"><div id="map"><canvas id="c" role="img" aria-label="移動ルートの地図"></canvas><p id="src">地図: Natural Earth</p></div>
+<div class="card"><i id="bar"></i><div id="info" aria-live="polite"></div>
+<div class="nav"><button id="prev">もどる</button><button id="auto">再生</button><button id="next">次へ</button></div><p id="cnt"></p></div></section></div>
+<main><style>
 .list{padding:36px max(4vw,16px) 56px;max-width:1240px;margin:auto}
 h2{font-size:24px;margin:0 0 4px}.list p{margin:0 0 16px;color:var(--sub);font-size:16px}
 #rows{list-style:none;margin:0;padding:0}
@@ -55,7 +80,7 @@ h2{font-size:24px;margin:0 0 4px}.list p{margin:0 0 16px;color:var(--sub);font-s
 #rows button:hover,#rows [aria-current=true]{background:var(--soft)}
 #rows svg{width:32px;height:32px}#rows b{font-size:18px}#rows time{font-variant-numeric:tabular-nums}
 #rows i{font-style:normal;color:var(--sub);font-size:15px;display:block}#rows em{font-style:normal;font-size:15px;color:var(--air);font-weight:700}
-@media(max-width:680px){#rows button{grid-template-columns:4.6em 30px minmax(0,1fr)}#rows em,#rows .ok{grid-column:3}}
+@media(max-width:680px){.list{padding:24px 16px max(40px,env(safe-area-inset-bottom,0px))}#rows button{grid-template-columns:32px minmax(0,1fr) auto;gap:0 12px;padding:10px 4px}#rows button>span:first-child{grid-column:2;grid-row:1;font-size:14px;color:var(--sub);font-weight:700}#rows svg{grid-column:1;grid-row:1/3}#rows button>svg+span{grid-column:2/4;grid-row:2}#rows b{font-size:17px}#rows em,#rows .ok{grid-column:3;grid-row:1;font-size:13px}}
 </style>
 <section class="list"><h2>移動の一覧</h2><p>時刻はすべて現地の時間です。押すと、その移動が地図で動きます。</p><ol id="rows"></ol></section></main>
 <script src="map-data.js"></script>
@@ -97,7 +122,7 @@ const TILE=(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_
 const tiles=new Map();let tileOK=0,wait=0;
 const later=()=>{if(!raf&&!wait)wait=requestAnimationFrame(()=>{wait=0;if(!raf&&cam)draw()})};
 function tile(z,x,y,load){const n=1<<z;if(y<0||y>=n||x<0||x>=n)return null;const k=z+'/'+x+'/'+y;let t=tiles.get(k);if(!t&&load&&tileOK>=0){t=new Image();t.onload=()=>{t.ok=performance.now();if(!tileOK){tileOK=1;$('src').textContent='地図: © Esri, HERE, Garmin, USGS, © OpenStreetMap contributors'}later()};t.onerror=()=>{if(!tileOK)tileOK=-1};t.src=TILE(z,x,y);tiles.set(k,t)}return t&&t.ok?t:null}
-const level=c=>Math.max(2,Math.min(14,Math.round(Math.log2(c.z*360/256)+(devicePixelRatio>1.4?.35:0))));
+const level=c=>Math.max(2,Math.min(14,Math.round(Math.log2(c.z*360/256)+(devicePixelRatio>1.4&&W>520?.35:0))));
 function span(c,z,f){const n=1<<z,u=360/n,a=Math.floor((c.x-W/2/c.z+180)/u),b=Math.floor((c.x+W/2/c.z+180)/u),d=Math.floor((c.y-H/2/c.z+180)/u),e=Math.floor((c.y+H/2/c.z+180)/u);for(let y=d;y<=e;y++)for(let x=a;x<=b;x++)f(x,y,u)}
 const preload=c=>{const z=level(c);for(const k of[z-2,z])if(k>=2)span(c,k,(x,y)=>tile(k,x,y,1))};
 function base(){const z=level(cam);if(tileOK>=0)span(cam,2,(x,y)=>tile(2,x,y,1));if(tileOK<1)return false;
@@ -183,19 +208,23 @@ function tick(n){raf=0;const e=n-t0;cam=fly.at(flyT?soft(Math.min(e/flyT,1)):1);
  if(e<flyT+(run?run+1400:1700))raf=requestAnimationFrame(tick);else if(auto){timer=setTimeout(()=>cur<list.length-1?go(cur+1):stop(),cur<0?300:2800)}}
 function anim(){cancelAnimationFrame(raf);clearTimeout(timer);to=target();party=0;arrange(to);if(still){cam=to;prog=1;draw();if(auto)timer=setTimeout(()=>cur<list.length-1?go(cur+1):stop(),5000);return}from=cam||to;fly=path(from,to);flyT=fly.len<.02?0:Math.max(1800,Math.min(6500,1100+fly.len*900));preload(to);t0=performance.now();prog=0;raf=requestAnimationFrame(tick)}
 function stop(){auto=false;clearTimeout(timer);ui()}
-function ui(){$('auto').textContent=auto?'止める':cur==list.length-1?'最初から':'再生';$('prev').disabled=cur<0;$('next').disabled=cur==list.length-1;$('cnt').textContent=cur<0?`移動は全部で${list.length}回`:`${cur+1} / ${list.length}`;[...$('rows').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-current',i==cur))}
+function ui(){$('auto').textContent=auto?'止める':cur==list.length-1?'最初から':'再生';$('prev').disabled=cur<0;$('next').disabled=cur==list.length-1;$('bar').style.width=(cur+1)/list.length*100+'%';$('cnt').textContent=cur<0?`移動は全部で${list.length}回`:`${cur+1} / ${list.length}`;[...$('rows').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-current',i==cur))}
 const pt=(k,t,p,z)=>`<p class="pt"><b>${t||(z?'到着':'出発')}</b><span>${C[k][0]}${p?`<small>${p}</small>`:''}</span></p>`;
 const pic=k=>{const m=marks.find(m=>m.k==k);return m?`<figure><img src="${m.src}" alt=""><figcaption>${m.name}</figcaption></figure>`:''};
 function go(i){cur=i;const s=list[i];
- $('info').innerHTML=s?`<p class="day">${s.d}</p><p class="who">${s.w==B?'Kuramaとお母さんで移動':s.w==D?'KuramaとDe-signalで移動':s.w+'の移動'}</p><p class="how">${ico(s.how)}${s.t}</p>${pt(s.a,s.da,s.pa,0)}<p class="dur">${s.du||'&nbsp;'}</p>${pt(s.b,s.db,s.pb,1)}<p class="note">${s.n}</p><span class="st${s.no?' no':''}">${s.st}</span>${pic(LM[s.b])}`
- :`<p class="day">${view.t}</p><p class="note">${view.p}</p><p class="note">「再生」を押すと出発です。「次へ」で1つずつ見ることもできます。</p>`;
+ $('info').innerHTML=s?`<div class="hd"><p class="day">${s.d}</p><p class="who">${s.w==B?'Kuramaとお母さんで移動':s.w==D?'KuramaとDe-signalで移動':s.w+'の移動'}</p></div><p class="how">${ico(s.how)}<span>${s.t}</span><span class="st${s.no?' no':''}">${s.st}</span></p><div class="trip">${pt(s.a,s.da,s.pa,0)}<p class="dur">${s.du||'&nbsp;'}</p>${pt(s.b,s.db,s.pb,1)}</div><p class="note">${s.n}</p>${pic(LM[s.b])}`
+ :`<p class="day">${view.t}</p><p class="note">${view.p}</p><p class="note hint">「再生」を押すと出発です。「次へ」で1つずつ見ることもできます。</p>`;
  $('info').scrollTop=0;ui();anim()}
-function show(id){view=VIEWS[id]||VIEWS.me;list=S.filter(view.f);$('sub').textContent=view.sub;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==view.id));auto=false;
+function show(id){view=VIEWS[id]||VIEWS.me;list=S.filter(view.f);$('sub').innerHTML=view.sub.replace(/　(.*)/,'<span>　$1</span>');document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==view.id));auto=false;
  $('rows').innerHTML=list.map((s,i)=>`<li><button data-i="${i}"><span>${s.d.replace('月','/').replace('日','')}</span>${ico(s.how)}<span><b>${C[s.a][0]} → ${C[s.b][0]}</b><i>${s.da?`<time>${s.da} → ${s.db}</time>　`:''}${s.t}　${s.w}</i></span>${s.no?`<em>${s.st}</em>`:`<i class="ok">${s.st}</i>`}</button></li>`).join('');go(-1)}
 const route0=()=>show(location.hash.slice(1));document.querySelector('.seg').onclick=e=>{const v=e.target.dataset.v;if(v){if(location.hash.slice(1)==v)show(v);else location.hash=v}};addEventListener('hashchange',route0);
 $('prev').onclick=()=>{auto=false;go(cur-1)};$('next').onclick=()=>{auto=false;go(cur+1)};
 $('auto').onclick=()=>{if(auto)return stop();auto=true;go(cur==list.length-1?0:cur+1)};
-$('rows').onclick=e=>{const b=e.target.closest('button');if(b){auto=false;go(+b.dataset.i);$('map').scrollIntoView({behavior:still?'auto':'smooth',block:'start'})}};
+$('rows').onclick=e=>{const b=e.target.closest('button');if(b){auto=false;go(+b.dataset.i);(matchMedia('(max-width:680px)').matches?document.querySelector('.screen'):$('map')).scrollIntoView({behavior:still?'auto':'smooth',block:'start'})}};
+// 横にスワイプして前後へ
+let tx=0,ty=0;const play=document.querySelector('.play');
+play.addEventListener('touchstart',e=>{tx=e.touches.length==1?e.touches[0].clientX:NaN;ty=e.touches[0].clientY},{passive:true});
+play.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(!(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.6))return;if(dx<0&&cur<list.length-1){auto=false;go(cur+1)}if(dx>0&&cur>=0){auto=false;go(cur-1)}},{passive:true});
 addEventListener('keydown',e=>{if(e.key=='ArrowRight'&&cur<list.length-1){auto=false;go(cur+1)}if(e.key=='ArrowLeft'&&cur>=0){auto=false;go(cur-1)}});
 const size=()=>{const r=$('map').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;to=target();arrange(to);if(!raf){cam=to;prog=1;draw()}};
 const repaint=()=>{colors();if(cam)draw()};
