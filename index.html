@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>空とレールの大冒険</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="2027年1月のヨーロッパ旅行の移動を、地図の上で飛行機が飛び、電車がレールを走るアニメーションで見せるページ。再生ボタンか「次へ」で1つずつ進み、日付、時刻、予約の状況が大きな字で出る。自分、母親、De-signalの3つのタブで、それぞれに関係する移動だけを見られる。旅程マップ、移動スライド。">
+<meta name="claude:search" content="2027年1月のヨーロッパ旅行の移動を、地図の上で飛行機が飛び、電車がレールを走るアニメーションで見せるページ。コロッセオやエッフェル塔など観光地のイラストが地図に出る。再生ボタンか「次へ」で1つずつ進み、日付、時刻、予約の状況が大きな字で出る。自分、母親、De-signalの3つのタブで、それぞれに関係する移動だけを見られる。旅程マップ、移動スライド。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c2633);--ink:light-dark(#12303d,#eef8fb);--sub:light-dark(#4a6470,#a9c6d1);--line:light-dark(#cfdfe5,#2a4c5c);--sea:light-dark(#b9e3f3,#b9e3f3);--land:light-dark(#fffaf0,#dbe6e2);--edge:light-dark(#d5c9ae,#a3b3ae);--air:light-dark(#d3203a,#ff7d8c);--rail:light-dark(#17486b,#8fd0f2);--soft:light-dark(#eaf6fa,#143544)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -38,8 +38,9 @@ h1{font-size:clamp(22px,3.4vw,32px);line-height:1.2;margin:0}
 .nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding-top:14px}
 .nav button{min-height:54px;border-radius:27px;border:2px solid var(--ink);background:var(--bg);font-weight:700}
 .nav #next{background:var(--ink);color:var(--bg)}.nav button:disabled{opacity:.35;cursor:default}
+#info figure{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:15px;font-weight:700;color:var(--sub)}#info figure img{width:88px;height:88px;margin-left:-4px}.play{grid-template-rows:minmax(0,1fr)}.card,#info{min-height:0}
 #cnt{text-align:center;margin:8px 0 0;font-size:15px;color:var(--sub)}
-@media(max-width:680px){.play{grid-template-columns:minmax(0,1fr);height:auto}#map{height:38vh;min-height:260px}.card{padding:16px}#info{min-height:318px;overflow:visible}}
+@media(max-width:680px){.play{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto}#map{height:38vh;min-height:260px}.card{padding:16px}#info{min-height:318px!important;overflow:visible}#info figure{display:none}}
 </style>
 <header><div><h1>空とレールの大冒険</h1><p id="sub"></p></div>
 <div class="seg" role="group" aria-label="だれの移動を見るか"><button data-v="me">自分</button><button data-v="mom">母親</button><button data-v="de-signal">De-signal</button></div></header>
@@ -58,6 +59,7 @@ h2{font-size:24px;margin:0 0 4px}.list p{margin:0 0 16px;color:var(--sub);font-s
 </style>
 <section class="list"><h2>移動の一覧</h2><p>時刻はすべて現地の時間です。押すと、その移動が地図で動きます。</p><ol id="rows"></ol></section></main>
 <script src="map-data.js"></script>
+<script src="marks.js"></script>
 <script>
 {
 const C={nrt:['成田',35.77,140.39],kul:['クアラルンプール',2.74,101.7],mct:['マスカット',23.59,58.28],zrh:['チューリッヒ',47.46,8.55],chur:['クール',46.85,9.53],tir:['ティラーノ',46.22,10.17],mil:['ミラノ',45.48,9.2],rom:['ローマ',41.9,12.5],ven:['ヴェネツィア',45.44,12.32],hkg:['香港',22.31,113.91],mxp:['マルペンサ空港',45.63,8.72],par:['パリ',48.84,2.37],bcn:['バルセロナ',41.379,2.14],bcnt:['バルセロナ空港',41.289,2.073],pvg:['上海',31.14,121.81]};
@@ -68,7 +70,7 @@ const S=[
 {w:K,d:'1月17日（日）',how:'air',t:'飛行機',a:'kul',b:'mct',da:'9:30',db:'12:20',du:'約6時間50分',n:'乗り換えは2時間45分。荷物はそのままです。',st:'予約済み'},
 {w:K,d:'1月17日（日）',how:'air',t:'飛行機',a:'mct',b:'zrh',da:'15:05',db:'19:05',du:'約7時間',n:'スイスに到着。',st:'予約済み'},
 {w:K,d:'1月17日（日）夜',how:'rail',t:'電車の予定',a:'zrh',b:'chur',n:'クールで1泊。',st:'まだ予約していません',no:1},
-{w:K,d:'1月18日（月）',how:'rail',t:'ベルニナ急行',car:'#d8232a',a:'chur',b:'tir',v:[[46.68,9.45],[46.55,9.88],[46.41,10.02]],n:'アルプスを越えてイタリアへ。時刻は切符で確認します。',st:'予約済み'},
+{w:K,d:'1月18日（月）',how:'rail',t:'ベルニナ急行',car:'#d8232a',a:'chur',b:'tir',v:[[46.7,9.44],[46.67,9.68],[46.5,9.87],[46.41,10.02]],n:'アルプスを越えてイタリアへ。時刻は切符で確認します。',st:'予約済み'},
 {w:K,d:'1月18日（月）',how:'rail',t:'電車の予定',a:'tir',b:'mil',v:[[46.16,9.87],[46.14,9.42],[45.85,9.39]],n:'ミラノで1泊。',st:'まだ予約していません',no:1},
 {w:K,ds:1,d:'1月19日（火）朝',how:'rail',t:'電車の予定',a:'mil',b:'rom',v:[[44.5,11.34],[43.78,11.25]],n:'ローマでDe-signalと合流して、2泊。',st:'まだ予約していません',no:1},
 {w:D,ds:1,d:'1月21日（木）',how:'rail',t:'電車の予定',a:'rom',b:'ven',v:[[43.78,11.25],[44.5,11.34]],n:'ふたりで水の都へ。ヴェネツィアで1泊。',st:'時刻はまだ入っていません',no:1},
@@ -115,11 +117,26 @@ const target=()=>fit(cur<0?list.flatMap(s=>s.q):list[cur].q);
 const at=(s,u)=>{const d=u*s.l.at(-1);let i=s.l.findIndex(x=>x>=d);if(i<1)i=1;const a=s.q[i-1],b=s.q[i],r=(d-s.l[i-1])/(s.l[i]-s.l[i-1]||1);return{i,p:[a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r],ang:Math.atan2(b[1]-a[1],b[0]-a[0])}};
 const sc=p=>[(p[0]-cam.x)*cam.z+W/2,(p[1]-cam.y)*cam.z+H/2];
 function route(s,u,w,al){const e=at(s,u);g.save();g.globalAlpha=al;g.lineCap=g.lineJoin='round';g.beginPath();s.q.slice(0,e.i).forEach((p,i)=>{const[x,y]=sc(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.lineTo(...sc(e.p));g.setLineDash([]);g.strokeStyle='#fff';g.lineWidth=w+4;g.stroke();if(s.no)g.setLineDash([w*1.6,w*2]);g.strokeStyle=s.how=='air'?'#d3203a':'#17486b';g.lineWidth=w;g.stroke();g.restore();return e}
-function label(k,sub,right,hot){const[x,y]=sc(pos(k));g.beginPath();g.arc(x,y,hot?8:4.5,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=hot?4:2.5;g.strokeStyle='#12303d';g.stroke();if(!hot)return;
- const F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",Meiryo,sans-serif',big=W<520?17:21;g.font=`700 ${big}px ${F}`;let w=g.measureText(C[k][0]).width;if(sub){g.font=`700 ${big-3}px ${F}`;w=Math.max(w,g.measureText(sub).width)}
- const bw=w+18,bh=sub?big*2.5:big*1.65;const gap=sub!==undefined&&cur>=0&&k==list[cur].b?32:14;let bx=right?x+gap:x-gap-bw,by=y-bh/2;if(bx<6||bx+bw>W-6){bx=Math.max(6,Math.min(W-6-bw,x-bw/2));const o=cur>=0?pos(list[cur].a==k?list[cur].b:list[cur].a)[1]>pos(k)[1]:false;by=o?y-gap-bh:y+gap;if(by<4)by=y+gap;if(by+bh>H-6)by=y-gap-bh}
- g.fillStyle='#fff';g.beginPath();g.roundRect(bx,by,bw,bh,8);g.fill();g.fillStyle='#12303d';g.textBaseline='middle';g.textAlign='left';g.font=`700 ${big}px ${F}`;g.fillText(C[k][0],bx+9,by+(sub?bh*.32:bh/2));if(sub){g.font=`700 ${big-3}px ${F}`;g.fillStyle='#d3203a';g.fillText(sub,bx+9,by+bh*.73)}}
-function place(){const hot=cur<0?view.pins:[list[cur].a,list[cur].b],box=hot.map(k=>{const[x,y]=sc(pos(k));return[x-150,y-34,x+150,y+64]}),known=new Set(hot.map(k=>C[k][0])),F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",Meiryo,sans-serif',lim=Math.log2(cam.z);let c=0;
+const FF='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",Meiryo,sans-serif';
+function lbox(k,sub,right){const[x,y]=sc(pos(k)),big=W<520?17:21;g.font=`700 ${big}px ${FF}`;let w=g.measureText(C[k][0]).width;if(sub){g.font=`700 ${big-3}px ${FF}`;w=Math.max(w,g.measureText(sub).width)}
+ const bw=w+18,bh=sub?big*2.5:big*1.65,gap=cur>=0&&k==list[cur].b?32:14;let bx=right?x+gap:x-gap-bw,by=y-bh/2;if(bx<6||bx+bw>W-6){bx=Math.max(6,Math.min(W-6-bw,x-bw/2));const o=cur>=0?pos(list[cur].a==k?list[cur].b:list[cur].a)[1]>pos(k)[1]:false;by=o?y-gap-bh:y+gap;if(by<4)by=y+gap;if(by+bh>H-6)by=y-gap-bh}return{x,y,bx,by,bw,bh,big}}
+const labels=()=>{if(cur<0)return view.pins.filter(k=>W>520||view.id=='de-signal'||k=='nrt').map(k=>[k,'',false]);const s=list[cur],r=pos(s.b)[0]>=pos(s.a)[0];return[[s.a,s.da?s.da+' 発':'',!r],[s.b,s.db?s.db+' 着':'',r]]};
+function label(k,sub,right,hot){const[x,y]=sc(pos(k));g.beginPath();g.arc(x,y,hot?8:4.5,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=hot?4:2.5;g.strokeStyle='#12303d';g.stroke();if(!hot)return;const{bx,by,bw,bh,big}=lbox(k,sub,right);
+ g.fillStyle='#fff';g.beginPath();g.roundRect(bx,by,bw,bh,8);g.fill();g.fillStyle='#12303d';g.textBaseline='middle';g.textAlign='left';g.font=`700 ${big}px ${FF}`;g.fillText(C[k][0],bx+9,by+(sub?bh*.32:bh/2));if(sub){g.font=`700 ${big-3}px ${FF}`;g.fillStyle='#d3203a';g.fillText(sub,bx+9,by+bh*.73)}}
+// 観光地のイラスト。着いた先の画面で、道や文字に重ならない場所を先に決めておく
+const LM={chur:'chalet',zrh:'minster',mil:'duomo',mxp:'duomo',rom:'colosseum',ven:'gondola',par:'eiffel',bcn:'sagrada',bcnt:'sagrada',nrt:'fuji',kul:'petronas',mct:'mosque',hkg:'junk',pvg:'pearl',tir:'viaduct'};
+const marks=(window.MARKS||[]).map(m=>{const im=new Image();im.onload=()=>later();im.src=m.src;return{...m,im,p:P(m.la,m.lo)}});let shown=new Map();
+const hit=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+function arrange(c){if(!W)return;const keep=cam;cam=c;const lim=Math.log2(c.z),z=W<520?50:72,cap=16,now=performance.now();const lb=labels().map(l=>lbox(...l)),block=lb.map(b=>[b.bx-3,b.by-3,b.bx+b.bw+3,b.by+b.bh+3]),dots=[...lb.map(b=>[b.x,b.y])];const legs=cur<0?list:[list[cur]];for(const s of legs){const w=way(s);for(let d=0;d<=w.len;d+=10)dots.push(w.pt(d))}
+ const ends=cur<0?new Set(list.flatMap(s=>[LM[s.a],LM[s.b]])):new Set([LM[list[cur].a],LM[list[cur].b]]);const rank=m=>(ends.has(m.k)?0:10)+m.pr,next=new Map();let n=0;
+ for(const m of[...marks].sort((a,b)=>rank(a)-rank(b))){if((lim<m.min&&!(ends.has(m.k)&&cur>=0))||n>=(W<520?5:9))continue;const[x,y]=sc(m.p);if(x<-20||x>W+20||y<-20||y>H+20)continue;g.font=`700 13px ${FF}`;const tw=Math.max(z,g.measureText(m.name).width+6);let best=null,bs=1e9;
+  for(const R of[0,z*.75,z*1.15,z*1.6,...(ends.has(m.k)?[z*2.3]:[])])for(let a=0;a<(R?12:1);a++){const X=x+Math.cos(a*Math.PI/6)*R,Y=y+Math.sin(a*Math.PI/6)*R,b=[X-tw/2,Y-z/2,X+tw/2,Y+z/2+cap];if(b[0]<4||b[2]>W-4||b[1]<4||b[3]>H-20)continue;let v=R*.5;if(block.some(q=>hit(q,b)>0))continue;for(const d of dots)if(d[0]>b[0]-8&&d[0]<b[2]+8&&d[1]>b[1]-8&&d[1]<b[3]+4)v+=40;if(v<bs){bs=v;best=[X-x,Y-y,b]}}
+  if(!best||bs>(ends.has(m.k)?400:75))continue;block.push(best[2]);n++;next.set(m.k,{m,dx:best[0],dy:best[1],z,b:best[2],t:shown.get(m.k)?.t||0})}
+ shown=next;cam=keep}
+function drawMarks(){const near=Math.abs(Math.log2(cam.z/to.z))<.9,now=performance.now();let i=0;for(const o of shown.values()){const{m}=o;i++;if(!m.im.complete)continue;if(!near&&!o.t)continue;if(!o.t)o.t=now+i*90;let e=still?1:Math.max(0,Math.min(1,(now-o.t)/550));if(!e)continue;const dest=cur>=0&&LM[list[cur].b]==m.k&&party>0&&party<1,pop=e<1?1+2.7*Math.pow(e-1,3)+1.7*Math.pow(e-1,2):1,j=dest?Math.abs(Math.sin(party*Math.PI*3))*(1-party)*22:0,[x,y]=sc(m.p),X=x+o.dx,Y=y+o.dy;
+  if(Math.hypot(o.dx,o.dy)>o.z*.6){g.beginPath();g.moveTo(X,Y+o.z*.2);g.lineTo(x,y);g.lineWidth=2.5;g.strokeStyle='#ffffffd9';g.stroke();g.lineWidth=1.2;g.strokeStyle='#12303d';g.stroke();g.beginPath();g.arc(x,y,3,0,7);g.fillStyle='#12303d';g.fill()}
+  g.save();g.translate(X,Y+o.z/2);g.scale(pop,pop);g.drawImage(m.im,-o.z/2,-o.z-j,o.z,o.z);g.font=`700 13px ${FF}`;g.textAlign='center';g.textBaseline='top';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#fffffff0';g.strokeText(m.name,0,1);g.fillStyle='#12303d';g.fillText(m.name,0,1);g.restore()}}
+function place(){const hot=cur<0?view.pins:[list[cur].a,list[cur].b],box=[...labels().map(l=>lbox(...l)).map(b=>[b.bx,b.by,b.bx+b.bw,b.by+b.bh]),...[...shown.values()].map(o=>{const[x,y]=sc(o.m.p),X=x+o.dx,Y=y+o.dy;return[X-(o.b[2]-o.b[0])/2,Y-o.z/2,X+(o.b[2]-o.b[0])/2,Y+o.z/2+16]})],known=new Set(hot.map(k=>C[k][0])),F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",Meiryo,sans-serif',lim=Math.log2(cam.z);let c=0;
  g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';
  for(const m of names){if(m.c?m.r>lim+1||lim>6.6||(tileOK>0&&lim<4&&m.r>0):m.r>lim*1.5-4.5||(tileOK>0&&m.r>4))continue;if(known.has(m.n))continue;const[x,y]=sc(m.p);if(x<0||x>W||y<0||y>H)continue;const f=m.c?16:14,ty=m.c?y:y-13;g.font=`700 ${f}px ${F}`;const w=g.measureText(m.n).width/2+5,b=[x-w,ty-f*.7,x+w,ty+f*.7];if(box.some(q=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1]))continue;box.push(b);if(++c>45)break;
  g.strokeStyle='#ffffffe6';g.lineWidth=5;g.strokeText(m.n,x,ty);g.fillStyle=m.c?'#7a4a86':'#2b3f49';g.fillText(m.n,x,ty);if(!m.c){g.beginPath();g.arc(x,y,2.6,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=1.6;g.strokeStyle='#2b3f49';g.stroke()}}}
@@ -150,11 +167,11 @@ function draw(){const d=Math.min(devicePixelRatio||1,2);g.setTransform(d,0,0,d,0
  if(cam.z>18){g.fillStyle='#e6dccb';for(const l of see(urban))g.fill(l.p);g.strokeStyle='#c9bfae';g.lineWidth=1.2*px;for(const l of see(rail))g.stroke(l.p);g.strokeStyle='#8cc9e2';g.lineWidth=1.5*px;for(const l of see(river))g.stroke(l.p);g.fillStyle='#a5d8ec';for(const l of see(lake))g.fill(l.p)}
  g.strokeStyle='#b39bb8';g.lineWidth=1.2*px;for(const l of vis)g.stroke(l.p);g.setTransform(d,0,0,d,0,0)}
  place();
- if(cur<0){list.forEach(s=>route(s,1,3.5,1));new Set(list.flatMap(s=>[s.a,s.b])).forEach(k=>label(k,'',true,false));for(const k of view.pins)if(W>520||view.id=='de-signal'||k=='nrt')label(k,'',false,true);return}
+ if(cur<0){list.forEach(s=>route(s,1,3.5,1));new Set(list.flatMap(s=>[s.a,s.b])).forEach(k=>label(k,'',true,false));drawMarks();for(const l of labels())label(...l,true);return}
  for(let i=0;i<cur;i++)route(list[i],1,3,.35);
- const s=list[cur],r=pos(s.b)[0]>=pos(s.a)[0],w=way(s),k=(W<520?.82:1)*Math.max(.6,Math.min(1,w.len/330));
+ const s=list[cur],w=way(s),k=(W<520?.82:1)*Math.max(.6,Math.min(1,w.len/330));
  if(s.how=='rail')rails(s,w,k);else{line(w.p,7,'#ffffffb0');line(w.p,4,s.how=='air'?'#d3203a99':'#12303d99',[2,10])}
- label(s.a,s.da?s.da+' 発':'',!r,true);label(s.b,s.db?s.db+' 着':'',r,true);
+ drawMarks();for(const l of labels())label(...l,true);
  if(s.how=='rail')train(s,w,prog,k);else if(s.how=='air')plane(s,w,prog,k*(W<520?1:1.15));else bag(w,prog,k);hooray(s.b,party)}
 const ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 let fly=null,flyT=0;
@@ -163,13 +180,14 @@ function path(a,b){const w0=W/a.z,w1=W/b.z,dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy,
  const b0=(w1*w1-w0*w0+q**4*d2)/(2*w0*q*q*d1),b1=(w1*w1-w0*w0-q**4*d2)/(2*w1*q*q*d1),r0=Math.asinh(-b0),r1=Math.asinh(-b1),len=(r1-r0)/q;return{len,at:t=>{if(t>=1)return b;const s=t*len,u=w0/(q*q*d1)*(Math.cosh(r0)*Math.tanh(q*s+r0)-Math.sinh(r0));return{x:a.x+u*dx,y:a.y+u*dy,z:W/(w0*Math.cosh(r0)/Math.cosh(q*s+r0))}}}}
 const soft=t=>t*t*t*(t*(6*t-15)+10);
 function tick(n){raf=0;const e=n-t0;cam=fly.at(flyT?soft(Math.min(e/flyT,1)):1);const run=cur<0?0:list[cur].how=='rail'?5200:4400,go2=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;prog=cur<0?1:go2(Math.max(0,Math.min((e-flyT-250)/run,1)));party=cur<0?0:(e-flyT-250-run)/1100;draw();
- if(e<flyT+(run?run+1400:0))raf=requestAnimationFrame(tick);else if(auto){timer=setTimeout(()=>cur<list.length-1?go(cur+1):stop(),cur<0?300:2800)}}
-function anim(){cancelAnimationFrame(raf);clearTimeout(timer);to=target();party=0;if(still){cam=to;prog=1;draw();if(auto)timer=setTimeout(()=>cur<list.length-1?go(cur+1):stop(),5000);return}from=cam||to;fly=path(from,to);flyT=fly.len<.02?0:Math.max(1800,Math.min(6500,1100+fly.len*900));preload(to);t0=performance.now();prog=0;raf=requestAnimationFrame(tick)}
+ if(e<flyT+(run?run+1400:1700))raf=requestAnimationFrame(tick);else if(auto){timer=setTimeout(()=>cur<list.length-1?go(cur+1):stop(),cur<0?300:2800)}}
+function anim(){cancelAnimationFrame(raf);clearTimeout(timer);to=target();party=0;arrange(to);if(still){cam=to;prog=1;draw();if(auto)timer=setTimeout(()=>cur<list.length-1?go(cur+1):stop(),5000);return}from=cam||to;fly=path(from,to);flyT=fly.len<.02?0:Math.max(1800,Math.min(6500,1100+fly.len*900));preload(to);t0=performance.now();prog=0;raf=requestAnimationFrame(tick)}
 function stop(){auto=false;clearTimeout(timer);ui()}
 function ui(){$('auto').textContent=auto?'止める':cur==list.length-1?'最初から':'再生';$('prev').disabled=cur<0;$('next').disabled=cur==list.length-1;$('cnt').textContent=cur<0?`移動は全部で${list.length}回`:`${cur+1} / ${list.length}`;[...$('rows').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-current',i==cur))}
 const pt=(k,t,p,z)=>`<p class="pt"><b>${t||(z?'到着':'出発')}</b><span>${C[k][0]}${p?`<small>${p}</small>`:''}</span></p>`;
+const pic=k=>{const m=marks.find(m=>m.k==k);return m?`<figure><img src="${m.src}" alt=""><figcaption>${m.name}</figcaption></figure>`:''};
 function go(i){cur=i;const s=list[i];
- $('info').innerHTML=s?`<p class="day">${s.d}</p><p class="who">${s.w==B?'Kuramaとお母さんで移動':s.w==D?'KuramaとDe-signalで移動':s.w+'の移動'}</p><p class="how">${ico(s.how)}${s.t}</p>${pt(s.a,s.da,s.pa,0)}<p class="dur">${s.du||'&nbsp;'}</p>${pt(s.b,s.db,s.pb,1)}<p class="note">${s.n}</p><span class="st${s.no?' no':''}">${s.st}</span>`
+ $('info').innerHTML=s?`<p class="day">${s.d}</p><p class="who">${s.w==B?'Kuramaとお母さんで移動':s.w==D?'KuramaとDe-signalで移動':s.w+'の移動'}</p><p class="how">${ico(s.how)}${s.t}</p>${pt(s.a,s.da,s.pa,0)}<p class="dur">${s.du||'&nbsp;'}</p>${pt(s.b,s.db,s.pb,1)}<p class="note">${s.n}</p><span class="st${s.no?' no':''}">${s.st}</span>${pic(LM[s.b])}`
  :`<p class="day">${view.t}</p><p class="note">${view.p}</p><p class="note">「再生」を押すと出発です。「次へ」で1つずつ見ることもできます。</p>`;
  $('info').scrollTop=0;ui();anim()}
 function show(id){view=VIEWS[id]||VIEWS.me;list=S.filter(view.f);$('sub').textContent=view.sub;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==view.id));auto=false;
@@ -179,7 +197,7 @@ $('prev').onclick=()=>{auto=false;go(cur-1)};$('next').onclick=()=>{auto=false;g
 $('auto').onclick=()=>{if(auto)return stop();auto=true;go(cur==list.length-1?0:cur+1)};
 $('rows').onclick=e=>{const b=e.target.closest('button');if(b){auto=false;go(+b.dataset.i);$('map').scrollIntoView({behavior:still?'auto':'smooth',block:'start'})}};
 addEventListener('keydown',e=>{if(e.key=='ArrowRight'&&cur<list.length-1){auto=false;go(cur+1)}if(e.key=='ArrowLeft'&&cur>=0){auto=false;go(cur-1)}});
-const size=()=>{const r=$('map').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;to=target();if(!raf){cam=to;prog=1;draw()}};
+const size=()=>{const r=$('map').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;to=target();arrange(to);if(!raf){cam=to;prog=1;draw()}};
 const repaint=()=>{colors();if(cam)draw()};
 view=VIEWS[location.hash.slice(1)]||VIEWS.me;list=S.filter(view.f);colors();size();route0();
 const ro=new ResizeObserver(size);ro.observe($('map'));
